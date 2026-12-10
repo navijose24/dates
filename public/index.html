@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaperDesk — Physical Desk Calendar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-theme="forest" data-motion="full">
+  <div class="desk-grain" aria-hidden="true"></div>
+
+  <!-- Top Desk Bar: Brand, Theme Switcher, Motion Control, Countdown Summary -->
+  <header class="desk-topbar">
+    <div class="topbar-left">
+      <div class="brand-badge">
+        <span class="brand-dot"></span>
+        <span class="brand-name">PaperDesk</span>
+      </div>
+      <div class="year-nav" aria-label="Year navigation">
+        <button type="button" class="icon-btn" id="prevYearBtn" title="Previous year" aria-label="Previous year">‹</button>
+        <span class="year-readout" id="yearReadout">2026</span>
+        <button type="button" class="icon-btn" id="nextYearBtn" title="Next year" aria-label="Next year">›</button>
+        <button type="button" class="pill-btn" id="todayBtn">Today</button>
+      </div>
+    </div>
+
+    <!-- Toolbelt -->
+    <div class="toolbelt" role="toolbar" aria-label="Calendar tools">
+      <button type="button" class="tool-btn is-active" data-tool="select" title="Select & Write (V)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/></svg>
+        <span>Write</span>
+      </button>
+      <button type="button" class="tool-btn" data-tool="pen" title="Pen Tool (P)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+        <span>Pen</span>
+      </button>
+      <button type="button" class="tool-btn" data-tool="eraser" title="Erase Ink Stroke (E)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l9.9-9.9c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13 20"/></svg>
+        <span>Erase</span>
+      </button>
+      <button type="button" class="tool-btn" data-tool="cut" title="Cut / Cross-off Date (C)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+        <span>Cut Date</span>
+      </button>
+
+      <!-- Contextual Pen Options -->
+      <div class="tool-subbar" id="penOptions" hidden>
+        <span class="subbar-sep"></span>
+        <div class="swatch-group" role="group" aria-label="Ink color">
+          <button type="button" class="ink-swatch is-active" data-color="#1d1b18" style="--swatch:#1d1b18" title="Charcoal Ink"></button>
+          <button type="button" class="ink-swatch" data-color="#c24136" style="--swatch:#c24136" title="Crimson Pen"></button>
+          <button type="button" class="ink-swatch" data-color="#f5e6b3" style="--swatch:#f5e6b3" title="Cream Chalk"></button>
+          <button type="button" class="ink-swatch" data-color="#2c5f8a" style="--swatch:#2c5f8a" title="Cobalt Ink"></button>
+          <button type="button" class="ink-swatch" data-color="#e2a832" style="--swatch:#e2a832" title="Gold Highlighter"></button>
+        </div>
+        <div class="size-group" role="group" aria-label="Pen thickness">
+          <button type="button" class="size-btn" data-width="2" title="Fine nib">S</button>
+          <button type="button" class="size-btn is-active" data-width="3.5" title="Medium nib">M</button>
+          <button type="button" class="size-btn" data-width="7" title="Marker">L</button>
+        </div>
+        <button type="button" class="mini-btn" id="undoStrokeBtn" title="Undo last stroke (Ctrl+Z)">Undo</button>
+      </div>
+
+      <!-- Contextual Cut Style Options -->
+      <div class="tool-subbar" id="cutOptions" hidden>
+        <span class="subbar-sep"></span>
+        <div class="size-group" role="group" aria-label="Cut style">
+          <button type="button" class="cut-style-btn is-active" data-cut-style="cross">✕ Cross</button>
+          <button type="button" class="cut-style-btn" data-cut-style="slash">/ Slash</button>
+          <button type="button" class="cut-style-btn" data-cut-style="tear">✂ Tear</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="theme-switcher" role="group" aria-label="Paper desk theme">
+        <button type="button" class="theme-chip is-active" data-theme="forest" title="Forest Desk">Forest</button>
+        <button type="button" class="theme-chip" data-theme="cream" title="Warm Cream">Cream</button>
+        <button type="button" class="theme-chip" data-theme="slate" title="Slate Studio">Slate</button>
+      </div>
+      <button type="button" class="motion-pill" id="motionControlBtn" title="Cycle motion & animation level">
+        <span class="motion-dot"></span>
+        <span id="motionLabel">Motion: Full</span>
+      </button>
+      <button type="button" class="pill-btn mobile-dossier-btn" id="toggleDossierBtn">Dossier</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Calendar Sheet + Paperclipped Index Dossier -->
+  <main class="desk-stage">
+    <!-- Left / Center: Physical Calendar Sheet -->
+    <section class="calendar-board-wrap" aria-label="Monthly calendar sheet">
+      <div class="calendar-sheet" id="calendarSheet">
+        <!-- Sheet Header -->
+        <div class="sheet-header">
+          <div class="sheet-title-group">
+            <button type="button" class="nav-arrow" id="prevMonthBtn" aria-label="Previous month">←</button>
+            <h1 class="sheet-month" id="sheetMonthTitle">DECEMBER</h1>
+            <button type="button" class="nav-arrow" id="nextMonthBtn" aria-label="Next month">→</button>
+          </div>
+          <div class="sheet-meta-right">
+            <span class="sheet-mode-hint" id="modeHint">Click any day to open its card</span>
+            <span class="sheet-year" id="sheetYearTitle">2026</span>
+          </div>
+        </div>
+
+        <!-- Weekday Header -->
+        <div class="weekday-row" aria-hidden="true">
+          <div>SUN</div>
+          <div>MON</div>
+          <div>TUE</div>
+          <div>WED</div>
+          <div>THU</div>
+          <div>FRI</div>
+          <div>SAT</div>
+        </div>
+
+        <!-- Calendar Grid + Unified Ink Canvas Overlay -->
+        <div class="grid-stage" id="gridStage">
+          <div class="calendar-grid" id="calendarGrid" role="grid"></div>
+          <canvas class="ink-canvas" id="inkCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Cream Index Dossier Card with Metallic Paperclip & Polaroid Countdown Slip -->
+    <aside class="dossier-panel" id="dossierPanel" aria-label="Day details and reminders">
+      <div class="dossier-card">
+        <button type="button" class="dossier-close-mobile" id="closeDossierBtn" aria-label="Close card">✕</button>
+
+        <!-- Realistic Silver Paperclip + Clipped Countdown Polaroid Slip -->
+        <div class="clipped-countdown-wrap" id="clippedCountdownWrap">
+          <svg class="paperclip-svg" viewBox="0 0 44 108" aria-hidden="true">
+            <path d="M14 14 V80 C14 92, 30 92, 30 80 V22 C30 8, 8 8, 8 22 V86 C8 102, 36 102, 36 86 V34"
+                  fill="none" stroke="url(#clipGrad)" stroke-width="3.6" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="clipGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f2f4f6" />
+                <stop offset="45%" stop-color="#9aa3ab" />
+                <stop offset="100%" stop-color="#dce1e5" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="polaroid-slip" id="pinnedCountdownSlip">
+            <div class="slip-kicker">NEXT COUNTDOWN</div>
+            <div class="slip-title" id="pinnedCdTitle">No countdown yet</div>
+            <div class="slip-timer" id="pinnedCdTimer">--d --h --m</div>
+            <div class="slip-date" id="pinnedCdDate">Pin a target below</div>
+          </div>
+        </div>
+
+        <!-- Dossier Header (Shelter-style crisp archival lines) -->
+        <div class="dossier-brand">
+          <span class="dossier-brand-title">Day Dossier</span>
+          <span class="dossier-brand-sub" id="dossierDateSlug">2026-12-10</span>
+        </div>
+
+        <div class="dossier-table-box">
+          <div class="dossier-row">
+            <span class="dossier-field-label">DATE :</span>
+            <span class="dossier-handwritten" id="dossierPrettyDate">Thu, Dec 10, 2026</span>
+          </div>
+          <div class="dossier-row">
+            <span class="dossier-field-label">TAG / MOOD :</span>
+            <input type="text" class="dossier-input-hand" id="dayLabelInput" placeholder="e.g. Deep work, Birthday..." maxlength="48" />
+          </div>
+          <div class="dossier-row dossier-actions-row">
+            <span class="dossier-field-label">ACTIONS :</span>
+            <div class="dossier-quick-actions">
+              <button type="button" class="chip-action" id="toggleCutDayBtn">✂ Cut Date</button>
+              <button type="button" class="chip-action" id="clearDayInkBtn">Clear Ink</button>
+            </div>
+          </div>
+          <div class="dossier-row">
+            <span class="dossier-field-label">STAMP :</span>
+            <div class="stamp-picker" id="stampPicker">
+              <button type="button" class="stamp-btn" data-stamp="">None</button>
+              <button type="button" class="stamp-btn" data-stamp="★">★</button>
+              <button type="button" class="stamp-btn" data-stamp="♥">♥</button>
+              <button type="button" class="stamp-btn" data-stamp="✓">✓</button>
+              <button type="button" class="stamp-btn" data-stamp="!">!</button>
+              <button type="button" class="stamp-btn" data-stamp="🎂">🎂</button>
+              <button type="button" class="stamp-btn" data-stamp="✈">✈</button>
+              <button type="button" class="stamp-btn" data-stamp="☕">☕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dossier Tabs: Day Notes / Reminders / Countdowns -->
+        <div class="dossier-tabs" role="tablist">
+          <button type="button" class="dtab is-active" data-dtab="notes" role="tab">Notes</button>
+          <button type="button" class="dtab" data-dtab="reminders" role="tab">Reminders <span class="tab-count" id="remTabCount">0</span></button>
+          <button type="button" class="dtab" data-dtab="countdowns" role="tab">Countdowns <span class="tab-count" id="cdTabCount">0</span></button>
+        </div>
+
+        <!-- Tab 1: Notes -->
+        <div class="dtab-panel is-active" id="panel-notes">
+          <label class="field-caption" for="dayNoteTextarea">Written details (auto-saved to DB)</label>
+          <textarea id="dayNoteTextarea" class="lined-paper-textarea" rows="6" placeholder="Jot down plans, tucked memories, or details for this day..."></textarea>
+          <div class="save-status" id="saveStatus">Saved</div>
+        </div>
+
+        <!-- Tab 2: Reminders -->
+        <div class="dtab-panel" id="panel-reminders">
+          <form class="inline-form" id="reminderForm">
+            <div class="form-row">
+              <input type="text" id="remTitleInput" placeholder="Reminder title..." required maxlength="80" />
+              <input type="time" id="remTimeInput" aria-label="Reminder time" />
+            </div>
+            <div class="form-row">
+              <input type="text" id="remDetailsInput" placeholder="Optional note..." maxlength="120" />
+              <button type="submit" class="primary-paper-btn">+ Add</button>
+            </div>
+          </form>
+
+          <div class="list-section-label">On <span id="remDateLabel">this day</span></div>
+          <ul class="paper-list" id="dayRemindersList"></ul>
+
+          <div class="list-section-label">Upcoming across calendar</div>
+          <ul class="paper-list compact" id="upcomingRemindersList"></ul>
+        </div>
+
+        <!-- Tab 3: Countdowns -->
+        <div class="dtab-panel" id="panel-countdowns">
+          <form class="inline-form" id="countdownForm">
+            <div class="form-row">
+              <input type="text" id="cdTitleInput" placeholder="Event name (e.g. Launch Day)" required maxlength="50" />
+              <input type="color" id="cdColorInput" value="#c24136" title="Badge color" />
+            </div>
+            <div class="form-row">
+              <input type="date" id="cdDateInput" required />
+              <input type="time" id="cdTimeInput" value="09:00" />
+              <button type="submit" class="primary-paper-btn">+ Pin</button>
+            </div>
+          </form>
+          <ul class="paper-list" id="countdownsList"></ul>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Bottom Walnut Wood Desk Box: 12 Colored Cardstock Month Folder Tabs -->
+  <footer class="wood-box-dock" aria-label="Month folder drawer">
+    <div class="wood-box-back"></div>
+    <div class="folder-rack" id="folderRack" role="tablist" aria-label="Months"></div>
+    <div class="wood-box-front">
+      <div class="wood-handle-cutout" aria-hidden="true"></div>
+      <div class="wood-box-caption">
+        <span class="caption-script">Tucked inside</span>
+        <span class="caption-bold" id="boxSummaryText">12 Monthly Folders</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Reminder Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
