@@ -62,3 +62,17 @@ PORT=4000 npm start
 ```bash
 npm test
 ```
+
+## Hosting on Render
+
+This repo includes [render.yaml](render.yaml) and [.node-version](.node-version) (`24`).
+
+1. Push this repo to GitHub/GitLab.
+2. In Render, choose **New + → Blueprint** (or **Web Service**) and connect the repo.
+   - **Build Command**: `echo No build step needed`
+   - **Start Command**: `npm start`
+   - **Health Check Path**: `/api/health`
+   - **Environment**: `NODE_VERSION=24`
+
+> **Important note about SQLite on Render Free tier:** Render's free web services use an ephemeral filesystem, so `data/calendar.db` resets when the container spins down or redeploys. To keep your notes and drawings permanently on Render, attach a **Render Disk** (paid tier, e.g. mounted at `/var/data`) and set `DATA_DIR=/var/data`, or let us swap the storage layer to an external hosted DB (like Turso or Neon/Supabase Postgres).
+

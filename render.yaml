@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: paperdesk-calendar
+    runtime: node
+    plan: free
+    buildCommand: "echo No build step needed"
+    startCommand: "npm start"
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"

@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_PATH = path.join(DATA_DIR, 'calendar.db');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -418,8 +418,9 @@ export function createAppServer() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const PORT = Number(process.env.PORT) || 3456;
+  const HOST = process.env.HOST || '0.0.0.0';
   const server = createAppServer();
-  server.listen(PORT, '127.0.0.1', () => {
-    console.log(`PaperDesk Calendar running at http://127.0.0.1:${PORT}`);
+  server.listen(PORT, HOST, () => {
+    console.log(`PaperDesk Calendar running at http://${HOST}:${PORT}`);
   });
 }
